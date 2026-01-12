@@ -1,0 +1,4 @@
+endpoints:
+  - path: /deploy
+    command: python3 deploy_repo.py
+    method: POST
