@@ -17,8 +17,8 @@ def _clone_repo(repo_url: str, repo_dir: str) -> None:
     subprocess.run(["git", "clone", repo_url, repo_dir], check=True)
 
 
-def _discover_functions(repo_dir: str) -> List[Dict[str, str]]:
-    functions: List[Dict[str, str]] = []
+def _discover_functions(repo_dir: str) -> List[Dict[str, object]]:
+    functions: List[Dict[str, object]] = []
     for root, _, files in os.walk(repo_dir):
         for filename in files:
             if not filename.endswith(".py"):
@@ -34,7 +34,16 @@ def _discover_functions(repo_dir: str) -> List[Dict[str, str]]:
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     if node.name.startswith("__"):
                         continue
-                    functions.append({"name": node.name, "file": file_path})
+                    functions.append(
+                        {
+                            "name": node.name,
+                            "file": file_path,
+                            "args": [arg.arg for arg in node.args.args],
+                            "kwonlyargs": [arg.arg for arg in node.args.kwonlyargs],
+                            "vararg": node.args.vararg.arg if node.args.vararg else None,
+                            "kwarg": node.args.kwarg.arg if node.args.kwarg else None,
+                        }
+                    )
     return functions
 
 
@@ -76,7 +85,16 @@ def main() -> None:
     used_paths: Dict[str, int] = {}
     for function in functions:
         path = _unique_endpoint(function["name"], used_paths)
-        register_function(repo, function["name"], function["file"], path)
+        register_function(
+            repo,
+            function["name"],
+            function["file"],
+            path,
+            function["args"],
+            function["kwonlyargs"],
+            function["vararg"],
+            function["kwarg"],
+        )
         endpoints.append(
             {
                 "path": f"/{path}",

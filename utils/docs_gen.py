@@ -3,6 +3,24 @@ import yaml
 from utils.registry import load_registry
 
 
+def _request_schema(info):
+    return {
+        "type": "object",
+        "properties": {
+            "file": {"type": "string"},
+            "function": {"type": "string"},
+            "args": {"type": "array", "items": {"type": "string"}},
+            "kwargs": {"type": "object", "additionalProperties": True},
+        },
+        "required": ["file", "function"],
+        "description": "Function invocation payload.",
+        "x-function-args": info.get("args", []),
+        "x-function-kwonlyargs": info.get("kwonlyargs", []),
+        "x-function-vararg": info.get("vararg"),
+        "x-function-kwarg": info.get("kwarg"),
+    }
+
+
 def generate_openapi() -> None:
     registry = load_registry()
     paths = {}
@@ -10,11 +28,12 @@ def generate_openapi() -> None:
         paths[f"/{endpoint}"] = {
             "post": {
                 "summary": f"Invoke `{info['name']}` from {info['repo']}",
+                "operationId": f"invoke_{endpoint}",
                 "requestBody": {
                     "required": True,
                     "content": {
                         "application/json": {
-                            "schema": {"type": "object"}
+                            "schema": _request_schema(info)
                         }
                     },
                 },

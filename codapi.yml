@@ -2,3 +2,6 @@ endpoints:
   - path: /deploy
     command: python3 deploy_repo.py
     method: POST
+  - path: /spec
+    command: python3 repo_to_openapi.py
+    method: POST
