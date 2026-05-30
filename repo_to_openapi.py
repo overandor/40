@@ -7,8 +7,6 @@ from typing import Dict, List
 
 import yaml
 
-from utils.hyperlog import log_event
-
 
 def _clone_repo(repo_url: str, repo_dir: str) -> None:
     if os.path.exists(repo_dir):
@@ -120,13 +118,6 @@ def main() -> None:
     functions = _discover_functions(repo_name)
     spec = _build_openapi(repo, functions)
 
-    log_event(
-        "spec_generated",
-        {
-            "repo": repo,
-            "functions": len(functions),
-        },
-    )
     print(yaml.dump(spec, sort_keys=False))
 
 

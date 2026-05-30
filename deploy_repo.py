@@ -7,9 +7,7 @@ from typing import Dict, List
 
 import yaml
 
-from utils.dashboard import update_readme_dashboard
 from utils.docs_gen import generate_openapi
-from utils.hyperlog import log_event
 from utils.registry import register_function
 
 
@@ -107,15 +105,6 @@ def main() -> None:
 
     _write_codapi_config(endpoints)
     generate_openapi()
-    update_readme_dashboard()
-    log_event(
-        "deploy_complete",
-        {
-            "repo": repo,
-            "functions": len(endpoints),
-            "endpoints": [endpoint["path"] for endpoint in endpoints],
-        },
-    )
 
     print(
         json.dumps(
